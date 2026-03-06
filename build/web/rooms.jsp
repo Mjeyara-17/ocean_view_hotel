@@ -259,6 +259,38 @@
                         fetchRooms();
                     });
 
+                    // Local hotel room images — always loads, no internet needed
+                    const ROOM_PHOTOS = [
+                        'images/rooms/room1.png',
+                        'images/rooms/room2.png',
+                        'images/rooms/room3.png',
+                        'images/rooms/room4.png',
+                        'images/rooms/room5.png',
+                        'images/rooms/room1.png',
+                        'images/rooms/room2.png',
+                        'images/rooms/room3.png',
+                        'images/rooms/room4.png',
+                        'images/rooms/room5.png',
+                    ];
+
+
+
+                    function getRoomImage(type, storedUrl, index) {
+                        // Use stored URL only if it's a real external http URL
+                        if (storedUrl && storedUrl.trim().startsWith('http')) {
+                            return storedUrl;
+                        }
+                        // Type-based exact match first
+                        const t = (type || '').toLowerCase();
+                        if (t.includes('suite') || t.includes('penthouse')) return ROOM_PHOTOS[1];
+                        if (t.includes('deluxe') || t.includes('premium')) return ROOM_PHOTOS[0];
+                        if (t.includes('family')) return ROOM_PHOTOS[6];
+                        if (t.includes('twin')) return ROOM_PHOTOS[2];
+                        if (t.includes('ocean') || t.includes('sea') || t.includes('view')) return ROOM_PHOTOS[3];
+                        // Fall back to a unique photo by index so every card looks different
+                        return ROOM_PHOTOS[index % ROOM_PHOTOS.length];
+                    }
+
                     function fetchRooms() {
                         fetch('api/rooms')
                             .then(res => res.json())
@@ -266,17 +298,19 @@
                                 const container = document.getElementById('rooms-container');
                                 container.innerHTML = '';
 
-                                data.forEach(room => {
-                                    // For the frontend demo, we will generate fake "square meters" and static amenities
-                                    // Real applications would store these in the database
+                                data.forEach((room, index) => {
                                     const sqm = Math.floor(Math.random() * 30) + 40;
                                     const guestCount = room.type.includes("Family") || room.type.includes("Suite") ? "4" : "2";
+                                    const imgSrc = getRoomImage(room.type, room.imageUrl, index);
+                                    const fallback = ROOM_PHOTOS[index % ROOM_PHOTOS.length];
+
 
                                     container.innerHTML += `
                         <div class="col-lg-4 col-md-6">
                             <div class="room-card">
                                 <div class="room-img-container">
-                                    <img src="${room.imageUrl}" alt="${room.type}">
+                                    <img src="${imgSrc}" alt="${room.type}"
+                                         onerror="this.onerror=null;this.src='${fallback}'">
                                     <div class="price-tag">From <span>$${room.price}/night</span></div>
                                 </div>
 

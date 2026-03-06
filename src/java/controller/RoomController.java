@@ -202,6 +202,11 @@ public class RoomController extends HttpServlet {
                 room.setType(type);
                 room.setPrice(Double.parseDouble(priceStr));
                 room.setStatus(status);
+                
+                // If no current image, use default
+                if (currentImageUrl == null || currentImageUrl.isEmpty()) {
+                    currentImageUrl = "images/default-room.jpg";
+                }
                 room.setImageUrl(currentImageUrl); // Default to current
 
                 // Handle Image Update

@@ -855,6 +855,36 @@
                                 let finalTotalPrice = 0;
                                 let allRooms = [];
 
+                                // ---- Room Image Helper ----
+                                const ROOM_PHOTOS = [
+                                    'images/rooms/room1.png',
+                                    'images/rooms/room2.png',
+                                    'images/rooms/room3.png',
+                                    'images/rooms/room4.png',
+                                    'images/rooms/room5.png',
+                                    'images/rooms/room1.png',
+                                    'images/rooms/room2.png',
+                                    'images/rooms/room3.png',
+                                    'images/rooms/room4.png',
+                                    'images/rooms/room5.png',
+                                ];
+
+
+
+                                function getRoomImage(type, storedUrl, index) {
+                                    if (storedUrl && storedUrl.trim().startsWith('http')) return storedUrl;
+                                    const t = (type || '').toLowerCase();
+                                    if (t.includes('suite') || t.includes('penthouse')) return ROOM_PHOTOS[1];
+                                    if (t.includes('deluxe') || t.includes('premium')) return ROOM_PHOTOS[0];
+                                    if (t.includes('family')) return ROOM_PHOTOS[6];
+                                    if (t.includes('twin')) return ROOM_PHOTOS[2];
+                                    if (t.includes('ocean') || t.includes('sea') || t.includes('view')) return ROOM_PHOTOS[3];
+                                    return ROOM_PHOTOS[index % ROOM_PHOTOS.length];
+                                }
+
+
+
+
                                 // ---- Flatpickr ----
                                 const checkinPicker = flatpickr("#checkin", {
                                     minDate: "today",
@@ -916,12 +946,16 @@
                                                     document.getElementById('sum-rate').textContent = '$' + selectedPrice + '/night';
                                                 }
 
+                                                const imgSrc = getRoomImage(room.type, room.imageUrl, index);
+
                                                 container.innerHTML += `
                                             <div class="col-6 col-md-4">
                                                 <div class="room-option ${isSelected ? 'selected' : ''}" 
                                                      onclick="selectRoom(this, ${room.id}, '${room.type}', ${room.price})"
                                                      id="room-div-${room.id}">
-                                                    <img src="${room.imageUrl}" alt="${room.type}">
+                                                    <img src="${imgSrc}"
+                                                         alt="${room.type}"
+                                                         onerror="this.onerror=null;this.src=ROOM_PHOTOS[${index} % ROOM_PHOTOS.length]">
                                                     <div class="room-name">${room.type}</div>
                                                     <div class="room-price">$${room.price} / night</div>
                                                     <div class="small opacity-50 text-center text-white mt-1">${room.count} available</div>
